@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pista de baile 3D</title>
-<meta name="claude:search" content="Academia de baile en 3D: una bailarina o un bailarín virtual ejecuta coreografías de reggaetón, hip-hop, dubstep (popping y robot) y shuffle al ritmo de música generada en el navegador o de una canción que la persona carga desde su dispositivo, con detección automática del tempo, en tres niveles de dificultad. La persona sigue los pasos mirando al bailarín como en un espejo, con una línea de tiempo de los próximos pasos y cuentas del 1 al 8, y puede repetir cualquier paso en bucle o bajar la velocidad. Escenario oscuro color vino con luces de colores y panel de controles claro.">
+<meta name="claude:search" content="Academia de baile en 3D: Alicia, una bailarina virtual de pelo negro con trenza y vestido de encaje negro (o un bailarín alternativo), ejecuta coreografías de reggaetón, hip-hop, dubstep (popping y robot) y shuffle al ritmo de música generada en el navegador o de una canción que la persona carga desde su dispositivo, con detección automática del tempo, en tres niveles de dificultad. La persona sigue los pasos mirando al bailarín como en un espejo, con una línea de tiempo de los próximos pasos y cuentas del 1 al 8, y puede repetir cualquier paso en bucle o bajar la velocidad. Escenario oscuro color vino con luces de colores y panel de controles claro.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -32,8 +32,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .top p{margin:0;max-width:58ch;color:#e5c9cf}
 </style>
 <header class="band top"><div class="wrap">
-<h1>Pista de baile 3D</h1>
-<p>Elige un estilo y un nivel, dale a Empezar y copia a tu bailarín al ritmo, con la música del programa o con tu propia canción. Toca cualquier paso de la lista para repetirlo en bucle.</p>
+<h1>Baila con Alicia</h1>
+<p>Elige un estilo y un nivel, dale a Empezar y copia a Alicia al ritmo, con la música del programa o con tu propia canción. Toca cualquier paso de la lista para repetirlo en bucle.</p>
 </div></header>
 
 <style>
@@ -147,8 +147,8 @@ main.band{padding-top:0;background:linear-gradient(var(--wine) 0 120px,transpare
   <div class="card">
     <p class="lbl">Velocidad</p>
     <div class="seg" id="spdSeg"><button data-s=".5">50 %</button><button data-s=".75">75 %</button><button data-s="1">100 %</button></div>
-    <p class="lbl" style="margin-top:14px">Bailarín</p>
-    <div class="seg" id="chSeg"><button data-c="f">Mujer</button><button data-c="m">Hombre</button></div>
+    <p class="lbl" style="margin-top:14px">Quién baila</p>
+    <div class="seg" id="chSeg"><button data-c="a">Alicia</button><button data-c="f">Mujer</button><button data-c="m">Hombre</button></div>
     <div class="skins" id="skins" aria-label="Tono de piel"></div>
   </div>
   <div class="card">
@@ -281,8 +281,8 @@ for(const s of Object.values(ST))s.offs=s.lv.map(seq=>{let o=0;return seq.map((m
 /* ---------- Estado ---------- */
 const SK=['#f1c7a5','#c68a5e','#7a4a2c'];
 let saved={};try{saved=JSON.parse(localStorage.getItem('pista3d.v2')||'{}')}catch(e){}
-const st={style:ST[saved.style]?saved.style:'reggaeton',lv:saved.lv??0,ch:saved.ch||'f',skin:saved.skin??0,speed:saved.speed||.75,src:saved.src==='song'?'song':'synth',play:false,loop:null,loopStart:0,bl:null,last:base()};
-const save=()=>{try{localStorage.setItem('pista3d.v2',JSON.stringify({style:st.style,lv:st.lv,ch:st.ch,skin:st.skin,speed:st.speed,src:st.src}))}catch(e){}};
+const st={style:ST[saved.style]?saved.style:'reggaeton',lv:saved.lv??0,ch:saved.ch2||'a',skin:saved.skin??0,speed:saved.speed||.75,src:saved.src==='song'?'song':'synth',play:false,loop:null,loopStart:0,bl:null,last:base()};
+const save=()=>{try{localStorage.setItem('pista3d.v2',JSON.stringify({style:st.style,lv:st.lv,ch2:st.ch,skin:st.skin,speed:st.speed,src:st.src}))}catch(e){}};
 const cur=()=>ST[st.style].offs[st.lv];
 
 /* ---------- Escena 3D ---------- */
@@ -304,8 +304,77 @@ const mesh=(g,m)=>{const o=new THREE.Mesh(g,m);o.castShadow=true;return o};
 const sph=(r,m)=>mesh(new THREE.SphereGeometry(r,20,14),m);
 function limb(parent,x,y,len,r1,r2,m){const pv=new THREE.Group();pv.position.set(x,y,0);parent.add(pv);const c=mesh(new THREE.CylinderGeometry(r1,r2,len,14),m);c.position.y=-len/2;pv.add(c);pv.add(sph(r1*1.03,m));return pv}
 let rig=null;
+
+let laceTex=null;
+function lace(){if(laceTex)return laceTex;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#0e0b0d';g.fillRect(0,0,256,256);
+  g.strokeStyle='#5d4a55';g.fillStyle='#5d4a55';g.lineWidth=1.6;g.lineCap='round';
+  const rose=(x,y,r)=>{for(let k=0;k<6;k++){const a=k/6*TAU;g.beginPath();g.ellipse(x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55,r*.45,r*.22,a,0,TAU);g.stroke()}g.beginPath();g.arc(x,y,r*.2,0,TAU);g.stroke()};
+  const scroll=(x,y,s,d)=>{g.beginPath();for(let t=0;t<14;t+=.2){const r=s*(1-t/18)*t/14,px=x+Math.cos(t*d)*r*1.3,py=y+Math.sin(t*d)*r;t?g.lineTo(px,py):g.moveTo(px,py)}g.stroke()};
+  const P=[[64,64,1,26],[192,192,1,26],[192,64,0,30],[64,192,0,30],[128,128,1,13],[0,128,0,18],[128,0,0,18]];
+  for(const[x,y,t,z]of P)for(const dx of[-256,0,256])for(const dy of[-256,0,256])t?rose(x+dx,y+dy,z):scroll(x+dx,y+dy,z,(x+y)%3?1:-1);
+  for(let i=0;i<70;i++){const x=(i*73)%256,y=(i*151)%256;g.beginPath();g.arc(x,y,1.1,0,TAU);g.fill()}
+  laceTex=new THREE.CanvasTexture(c);laceTex.wrapS=laceTex.wrapT=THREE.RepeatWrapping;laceTex.repeat.set(3,2);return laceTex}
+function rod(parent,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),o=mesh(new THREE.CylinderGeometry(r,r,d.length(),6),m);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(o);return o}
+function buildAlicia(){
+  const skin=mat(SK[st.skin],.55),dress=new THREE.MeshStandardMaterial({color:'#ffffff',map:lace(),roughness:.7,side:THREE.DoubleSide}),
+    sleeve=new THREE.MeshStandardMaterial({color:'#ffffff',map:lace(),transparent:true,opacity:.62,roughness:.6,depthWrite:false}),
+    tights=mat('#2a1f24',.5),shoe=mat('#0b0a0b',.3),hairM=mat('#0d0a0b',.42),dark=mat('#0a0708',.4),lip=mat('#a8676f',.45),jew=mat('#141012',.25);
+  const root=new THREE.Group(),hips=new THREE.Group();root.add(hips);
+  const pel=sph(.15,dress);pel.scale.set(1,.62,.75);hips.add(pel);
+  const sk=[[.15,0],[.17,-.08],[.22,-.2],[.28,-.33],[.31,-.42]].map(([r,y])=>new THREE.Vector2(r,y));
+  const skG=new THREE.LatheGeometry(sk,48),pos=skG.attributes.position;for(let i=0;i<pos.count;i++){const y=pos.getY(i);if(y<-.4){const a=Math.atan2(pos.getZ(i),pos.getX(i));pos.setY(i,y+.012*Math.sin(a*9))}}skG.computeVertexNormals();
+  const skirt=new THREE.Group();hips.add(skirt);const skm=mesh(skG,dress);skm.scale.z=.85;skirt.add(skm);
+  const spine=new THREE.Group();hips.add(spine);
+  const prof=[[.135,0],[.128,.06],[.11,.13],[.122,.2],[.142,.27],[.145,.34],[.148,.42],[.138,.49],[.1,.54],[.05,.575]].map(([r,y])=>new THREE.Vector2(r,y));
+  const tor=mesh(new THREE.LatheGeometry(prof,40),dress);tor.scale.z=.72;spine.add(tor);
+  const sh=.165;[-1,1].forEach(s=>{const p=sph(.062,dress);p.scale.set(1,.85,.9);p.position.set(s*sh,.5,0);spine.add(p)});
+  const neck=mesh(new THREE.CylinderGeometry(.036,.042,.12,14),skin);neck.position.y=.6;spine.add(neck);
+  /* collar largo con colgante */
+  const nk=mesh(new THREE.TorusGeometry(.05,.0035,6,28),jew);nk.position.set(0,.565,.008);nk.rotation.x=Math.PI/2-.45;spine.add(nk);
+  rod(spine,[-.045,.55,.035],[0,.43,.105],.003,jew);rod(spine,[.045,.55,.035],[0,.43,.105],.003,jew);
+  const pend=mesh(new THREE.OctahedronGeometry(.018),jew);pend.scale.set(1,1.4,.4);pend.position.set(0,.405,.108);spine.add(pend);
+  /* cabeza */
+  const head=new THREE.Group();head.position.y=.64;spine.add(head);
+  const hg=new THREE.SphereGeometry(.105,40,30),hp=hg.attributes.position;
+  for(let i=0;i<hp.count;i++){const y=hp.getY(i)/.105;if(y<0){hp.setX(i,hp.getX(i)*(1+.3*y));hp.setZ(i,hp.getZ(i)*(1+.1*y))}}hg.computeVertexNormals();
+  const hd=mesh(hg,skin);hd.scale.set(.98,1.2,1.05);hd.position.y=.11;head.add(hd);
+  [-1,1].forEach(s=>{const ear=sph(.02,skin);ear.scale.set(.5,1,.7);ear.position.set(s*.101,.115,-.005);head.add(ear);
+    const ring=sph(.005,jew);ring.position.set(s*.104,.09,0);head.add(ring);const drop=mesh(new THREE.ConeGeometry(.008,.03,8),jew);drop.rotation.x=Math.PI;drop.position.set(s*.104,.07,0);head.add(drop)});
+  const eyes=[];[-1,1].forEach(s=>{const e=new THREE.Group();e.position.set(s*.037,.128,.094);head.add(e);
+    const w=sph(.017,mat('#f3ece8',.3));w.scale.set(1.15,.66,.45);e.add(w);const ir=sph(.0095,mat('#3b2a20',.25));ir.scale.set(1,1,.45);ir.position.z=.004;e.add(ir);
+    const pu=sph(.0045,dark);pu.scale.z=.4;pu.position.z=.0075;e.add(pu);
+    const ln=mesh(new THREE.BoxGeometry(.04,.0035,.006),dark);ln.position.set(s*.003,.009,.003);ln.rotation.z=-s*.08;e.add(ln);
+    const wing=mesh(new THREE.BoxGeometry(.012,.0028,.004),dark);wing.position.set(s*.024,.012,-.002);wing.rotation.z=s*.55;e.add(wing);eyes.push(e);
+    const br=mesh(new THREE.BoxGeometry(.036,.0055,.006),dark);br.position.set(s*.039,.152,.094);br.rotation.z=-s*.13;head.add(br);
+    const br2=mesh(new THREE.BoxGeometry(.014,.0045,.005),dark);br2.position.set(s*.06,.148,.088);br2.rotation.z=s*.35;head.add(br2)});
+  const nose=sph(.011,skin);nose.scale.set(.9,1.6,1.2);nose.position.set(0,.105,.112);head.add(nose);
+  const ul=sph(.017,lip);ul.scale.set(1.35,.32,.5);ul.position.set(0,.075,.104);head.add(ul);
+  const ll=sph(.016,lip);ll.scale.set(1.2,.42,.55);ll.position.set(0,.066,.102);head.add(ll);
+  /* pelo recogido, mechones y trenza */
+  const cap=mesh(new THREE.SphereGeometry(.118,36,18,0,TAU,0,Math.PI*.56),hairM);cap.position.set(0,.125,-.012);cap.rotation.x=-.42;cap.scale.set(1,1.12,1.06);head.add(cap);
+  const back=sph(.104,hairM);back.scale.set(.98,1.08,.95);back.position.set(0,.1,-.035);head.add(back);
+  const knot=sph(.04,hairM);knot.position.set(.045,.04,-.08);head.add(knot);
+  [[.085,.2,.06,.1,.14,.08,.098,.08,.075,.104,.03,.055],[-.085,.2,.06,-.1,.14,.078,-.1,.075,.07,-.096,.02,.05],[.06,.22,.08,.075,.19,.1,.085,.15,.1,.09,.12,.09],[-.03,.23,.09,-.05,.2,.105,-.07,.17,.1,-.08,.13,.09]].forEach(a=>{
+    const pts=[];for(let i=0;i<12;i+=3)pts.push(new THREE.Vector3(a[i],a[i+1],a[i+2]));head.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),16,.0032,5),hairM))});
+  const piv=new THREE.Vector3(.13,.5,.05),braid=new THREE.Group();braid.position.copy(piv);spine.add(braid);
+  const cv=new THREE.CatmullRomCurve3([[.07,.62,-.06],[.115,.56,.0],[.14,.48,.085],[.137,.38,.125],[.127,.28,.132],[.117,.19,.128]].map(a=>new THREE.Vector3(...a)));
+  for(let i=0;i<18;i++){const t=i/17,p=cv.getPoint(t),tg=cv.getTangent(t),r=.029-.012*t,b=sph(r,hairM);b.scale.set(1,1.75,.8);b.position.copy(p).sub(piv);
+    b.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),tg);b.rotateY(i%2?.6:-.6);b.rotateZ(i%2?.45:-.45);braid.add(b)}
+  const end=cv.getPoint(1).sub(piv),tie=mesh(new THREE.CylinderGeometry(.014,.014,.012,10),jew);tie.position.copy(end).y-=.015;braid.add(tie);
+  const tuft=mesh(new THREE.ConeGeometry(.02,.07,10),hairM);tuft.rotation.x=Math.PI;tuft.position.copy(end).y-=.055;braid.add(tuft);
+  /* brazos con manga de encaje transparente */
+  const arm=(x)=>{const a=limb(spine,x,.5,.28,.043,.037,skin);const sa=mesh(new THREE.CylinderGeometry(.056,.05,.29,16),sleeve);sa.position.y=-.14;a.add(sa);
+    const e=limb(a,0,-.28,.26,.037,.03,skin);const se=mesh(new THREE.CylinderGeometry(.048,.04,.25,16),sleeve);se.position.y=-.125;e.add(se);
+    const h=sph(.038,skin);h.scale.set(.8,1.25,.55);h.position.y=-.28;e.add(h);return[a,e]};
+  const[aR,eR]=arm(sh),[aL,eL]=arm(-sh);
+  const lR=limb(hips,.085,0,.45,.066,.05,tights),lL=limb(hips,-.085,0,.45,.066,.05,tights);
+  const kR=limb(lR,0,-.45,.43,.05,.035,tights),kL=limb(lL,0,-.45,.43,.05,.035,tights);
+  [kR,kL].forEach(k=>{const ft=mesh(new THREE.BoxGeometry(.075,.05,.2),shoe);ft.position.set(0,-.45,.05);k.add(ft);const st2=mesh(new THREE.TorusGeometry(.04,.005,6,16),shoe);st2.rotation.x=Math.PI/2;st2.position.y=-.4;k.add(st2)});
+  return{root,hips,spine,head,aR,aL,eR,eL,lR,lL,kR,kL,pony:null,braid,skirt,eyes};
+}
 function build(){
   if(rig)scene.remove(rig.root);
+  if(st.ch==='a'){rig=buildAlicia();scene.add(rig.root);return}
   const f=st.ch==='f',skin=mat(SK[st.skin]),top=mat(f?'#ff5a3c':'#1fa595'),bot=mat(f?'#7a1f3d':'#26324a',.7,THREE.DoubleSide),shoe=mat('#151515',.4),hairM=mat(f?'#3a1d12':'#1c120c',.85);
   const root=new THREE.Group(),hips=new THREE.Group();root.add(hips);
   const pel=sph(.15,bot);pel.scale.set(1,.6,.75);hips.add(pel);
@@ -333,7 +402,11 @@ function applyPose(p,b){const R=rig;R.hips.position.set(p.x,.93+p.y,p.z);R.hips.
   R.spine.rotation.set(p.sx,p.sy,p.sz-p.tilt*.6);R.head.rotation.set(p.hx,p.hy,p.hz);
   R.aR.rotation.set(p.aRx,0,p.aRz);R.aL.rotation.set(p.aLx,0,p.aLz);R.eR.rotation.set(p.eR,0,p.eRz);R.eL.rotation.set(p.eL,0,p.eLz);
   R.lR.rotation.set(p.lRx,p.lRy,p.lRz-p.tilt);R.lL.rotation.set(p.lLx,p.lLy,p.lLz-p.tilt);R.kR.rotation.x=p.kR;R.kL.rotation.x=p.kL;
-  if(R.pony)R.pony.rotation.set(.35+.15*Math.sin(TAU*b/2),0,.25*Math.sin(Math.PI*b))}
+  if(R.pony)R.pony.rotation.set(.35+.15*Math.sin(TAU*b/2),0,.25*Math.sin(Math.PI*b));
+  let v=p.ry-(R.pry??p.ry);v=((v+Math.PI)%TAU+TAU)%TAU-Math.PI;R.pry=p.ry;R.vs=(R.vs||0)*.85+v*.15;const sp=Math.min(1,Math.abs(R.vs)*14);
+  if(R.braid){R.braid.rotation.z=-.5*p.sz+.6*p.tilt+.25*sp+.04*Math.sin(TAU*b/2);R.braid.rotation.x=-.4*p.sx-.3*sp}
+  if(R.skirt){const fl=1+.45*sp+.06*Math.abs(p.tilt)*4;R.skirt.scale.set(fl,1-.12*sp,fl)}
+  if(R.eyes){const t=performance.now()%4300,s=t<130?.12:1;R.eyes.forEach(e=>e.scale.y=s)}}
 
 /* cámara orbital */
 const cam={th:0,ph:.12,r:4.4};

@@ -1,6 +1,6 @@
 # Baile · Pista de baile 3D
 
-Programa para aprender a bailar siguiendo a un bailarín en 3D, directamente en el navegador.
+Programa para aprender a bailar siguiendo a **Alicia**, una bailarina en 3D (pelo negro con trenza, vestido negro de encaje), directamente en el navegador. También hay una bailarina y un bailarín alternativos.
 
 - **Estilos:** reggaetón, hip-hop, dubstep (popping y robot) y shuffle, cada uno con 3 niveles: básico, intermedio y avanzado.
 - **Música:** la del programa (generada en el navegador) o tu propia canción, cargada desde tu dispositivo, con detección automática del ritmo.
